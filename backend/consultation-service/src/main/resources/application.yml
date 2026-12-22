@@ -1,0 +1,49 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: consultation-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    # Default: PostgreSQL (docker compose up -d starts it, see .env.example). Credentials come from the environment.
+    # The previous embedded H2 files are still usable: SPRING_PROFILES_ACTIVE=h2 (see application-h2.yml).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/consultationdb}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: update   # dev only: creates/updates tables automatically
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  # Must be the SAME value as in auth-service (at least 32 characters).
+  secret: ${JWT_SECRET:change-this-secret-in-production-0123456789}
+
+documents:
+  # Private directory for generated PDFs (never exposed as a static/public URL). Mount a volume here in Docker.
+  storage-dir: ${DOCUMENTS_DIR:./data/documents}
+
+cabinet:
+  # Printed on the three PDFs. Replace with the real cabinet data (env vars); nothing here is a credential.
+  name: ${CABINET_NAME:CABINET DE DIABÉTOLOGIE}
+  tagline: ${CABINET_TAGLINE:Santé • Équilibre • Bien-être}
+  doctor-name: ${CABINET_DOCTOR:Dr. A. MOUFTI}
+  specialty: ${CABINET_SPECIALTY:Médecin Spécialiste en Diabétologie}
+  registration-number: ${CABINET_REGISTRATION:}
+  address: ${CABINET_ADDRESS:123, Avenue Hassan II, Casablanca}
+  phone: ${CABINET_PHONE:05 22 11 22 33}
+  email: ${CABINET_EMAIL:cabinet.diabeto@gmail.com}
+  arabic-line: ${CABINET_ARABIC:}
