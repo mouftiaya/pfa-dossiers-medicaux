@@ -32,6 +32,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Lets Spring return proper 400/404 error bodies instead of a masked 403
                         .requestMatchers("/error").permitAll()
+                        // The trend analysis can be launched by the assistant too (she receives the alerts)
+                        .requestMatchers("/api/ai/glucose-risk/**").hasAnyRole("DOCTOR", "ASSISTANT")
                         // The AI help is for the doctor only: the final medical decision is his
                         .requestMatchers("/api/ai/**").hasRole("DOCTOR")
                         .anyRequest().denyAll())

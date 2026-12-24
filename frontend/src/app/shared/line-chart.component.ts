@@ -1,9 +1,17 @@
 import { Component, computed, input } from '@angular/core';
 
 export interface ChartPoint {
-  date: string; // yyyy-MM-dd
+  date: string; // yyyy-MM-dd, or yyyy-MM-ddTHH:mm:ss for time series
   value: number;
-  flag: 'NORMAL' | 'LOW' | 'HIGH';
+  /** Any flag name (NORMAL, HIGH, CRITICAL_LOW, IN_TARGET, ...): used as CSS class of the point. */
+  flag: string;
+}
+
+/** Optional horizontal line (e.g. a threshold). `kind` only picks the colour. */
+export interface ChartLine {
+  value: number;
+  label: string;
+  kind: 'warn' | 'crit';
 }
 
 interface Dot {
@@ -32,6 +40,10 @@ interface Dot {
         }
         <line class="axis" [attr.x1]="left" [attr.x2]="left" [attr.y1]="top" [attr.y2]="height - bottom" />
         <line class="axis" [attr.x1]="left" [attr.x2]="width - right" [attr.y1]="height - bottom" [attr.y2]="height - bottom" />
+        @for (h of g.hLines; track $index) {
+          <line [attr.class]="'hline ' + h.kind" [attr.x1]="left" [attr.x2]="width - right" [attr.y1]="h.y" [attr.y2]="h.y" />
+          <text [attr.class]="'hline-label ' + h.kind" [attr.x]="width - right" [attr.y]="h.y - 3" text-anchor="end">{{ h.label }}</text>
+        }
         <polyline class="line" [attr.points]="g.path" fill="none" />
         @for (d of g.dots; track $index) {
           <circle [attr.class]="'dot ' + d.flag" [attr.cx]="d.x" [attr.cy]="d.y" r="5">
@@ -46,7 +58,7 @@ interface Dot {
         }
       </svg>
     } @else {
-      <p class="muted">Aucune valeur validée pour ce paramètre.</p>
+      <p class="muted">{{ emptyText() }}</p>
     }
   `,
 })
@@ -55,6 +67,8 @@ export class LineChartComponent {
   refMin = input<number | null>(null);
   refMax = input<number | null>(null);
   unit = input('');
+  lines = input<ChartLine[]>([]);
+  emptyText = input('Aucune valeur validée pour ce paramètre.');
 
   readonly width = 720;
   readonly height = 300;
@@ -72,7 +86,8 @@ export class LineChartComponent {
     const refMin = this.refMin();
     const refMax = this.refMax();
 
-    const values = pts.map((p) => p.value);
+    const lines = this.lines();
+    const values = [...pts.map((p) => p.value), ...lines.map((l) => l.value)];
     let lo = Math.min(...values, refMin ?? Infinity);
     let hi = Math.max(...values, refMax ?? -Infinity);
     if (lo === hi) {
@@ -115,16 +130,20 @@ export class LineChartComponent {
       tooltip: `${this.formatDate(p.date)} : ${String(p.value).replace('.', ',')}`,
     }));
 
-    const step = Math.ceil(pts.length / 8);
+    const step = Math.ceil(pts.length / (pts[0].date.includes('T') ? 5 : 8));
     const xLabels = pts
       .map((p, i) => ({ x: x(i), label: this.formatDate(p.date), i }))
       .filter((l) => l.i % step === 0 || l.i === pts.length - 1);
 
-    return { yTicks, band, dots, xLabels, path: dots.map((d) => `${d.x},${d.y}`).join(' ') };
+    const hLines = lines.map((l) => ({ y: y(l.value), kind: l.kind, label: l.label }));
+
+    return { yTicks, band, dots, hLines, xLabels, path: dots.map((d) => `${d.x},${d.y}`).join(' ') };
   });
 
   private formatDate(iso: string): string {
-    const [yyyy, mm, dd] = iso.split('-');
-    return `${dd}/${mm}/${yyyy.slice(2)}`;
+    const [day, time] = iso.split('T');
+    const [yyyy, mm, dd] = day.split('-');
+    const text = `${dd}/${mm}/${yyyy.slice(2)}`;
+    return time ? `${text} ${time.slice(0, 5)}` : text;
   }
 }

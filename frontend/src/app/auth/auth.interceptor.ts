@@ -12,7 +12,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
   const token = auth.token;
-  const isLoginCall = req.url.endsWith('/api/auth/login');
+  // Public calls: no token is sent and a 401/403 must not log anyone out.
+  const isLoginCall = req.url.endsWith('/api/auth/login') || req.url.endsWith('/api/auth/activate');
   const request =
     token && req.url.startsWith(API_URL) && !isLoginCall
       ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })

@@ -7,6 +7,7 @@ import ma.clinic.auth.dto.UserDtos.CreateUserRequest;
 import ma.clinic.auth.dto.UserDtos.UpdateUserRequest;
 import ma.clinic.auth.dto.UserDtos.UserResponse;
 import ma.clinic.auth.model.AppUser;
+import ma.clinic.auth.model.Role;
 import ma.clinic.auth.repository.UserRepository;
 import ma.clinic.auth.service.AuditService;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,10 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse create(@Valid @RequestBody CreateUserRequest request, Authentication authentication) {
+        if (request.role() == Role.PATIENT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Patient accounts are created by the assistant from the patient file");
+        }
         String username = request.username().trim();
         if (users.findByUsername(username).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already used");
@@ -61,6 +66,16 @@ public class UserController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         boolean isSelf = user.getUsername().equals(authentication.getName());
 
+        // Patient accounts keep their role and their own password (activation link); the admin may only enable/disable
+        boolean patientAccount = user.getRole() == Role.PATIENT;
+        if (patientAccount && ((request.role() != null && request.role() != Role.PATIENT)
+                || request.password() != null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A patient account can only be enabled or disabled here");
+        }
+        if (!patientAccount && request.role() == Role.PATIENT) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A staff account cannot become a patient account");
+        }
         // An administrator cannot lock himself out
         if (isSelf && Boolean.FALSE.equals(request.active())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot disable your own account");

@@ -41,6 +41,10 @@ public class AiSuggestion {
     @Column(nullable = false)
     private SuggestionStatus status = SuggestionStatus.PENDING;
 
+    /** The structured suggestion as JSON (added in version 8, nullable: older suggestions only have the text). */
+    @Column(length = 12000)
+    private String structuredJson;
+
     /** The diagnosis kept by the doctor (the suggestion if approved, his own text if modified). */
     @Column(length = 2000)
     private String finalDiagnosis;
@@ -79,6 +83,14 @@ public class AiSuggestion {
         this.finalDiagnosis = finalDiagnosis;
         this.decidedBy = doctor;
         this.decidedAt = LocalDateTime.now();
+    }
+
+    public String getStructuredJson() {
+        return structuredJson;
+    }
+
+    public void setStructuredJson(String structuredJson) {
+        this.structuredJson = structuredJson;
     }
 
     public Long getId() {

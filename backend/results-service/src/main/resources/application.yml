@@ -7,12 +7,18 @@ server:
 spring:
   application:
     name: results-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   datasource:
-    # Default: embedded H2 database stored in ./data (nothing to install).
-    # For PostgreSQL set DB_URL=jdbc:postgresql://localhost:5432/resultsdb, DB_USER and DB_PASSWORD.
-    url: ${DB_URL:jdbc:h2:file:./data/resultsdb}
-    username: ${DB_USER:sa}
-    password: ${DB_PASSWORD:}
+    # Default: PostgreSQL (docker compose up -d starts it, see .env.example). Credentials come from the environment.
+    # The previous embedded H2 files are still usable: SPRING_PROFILES_ACTIVE=h2 (see application-h2.yml).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/resultsdb}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 20000
   jpa:
     hibernate:
       ddl-auto: update   # dev only: creates/updates tables automatically
@@ -25,7 +31,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
   instance:
     prefer-ip-address: true
 
@@ -36,3 +42,7 @@ jwt:
 results:
   # Where the uploaded analysis files (PDF / images) are stored. Not committed to Git.
   upload-dir: ${UPLOAD_DIR:./uploads}
+
+# Shared secret for service-to-service calls that are not made on behalf of a user
+internal:
+  api-key: ${INTERNAL_API_KEY:change-this-internal-key-in-production}

@@ -27,5 +27,6 @@ export const homeGuard: CanActivateFn = () => {
   if (!role) {
     return router.createUrlTree(['/login']);
   }
-  return router.createUrlTree([role === 'ADMIN' ? '/admin/users' : '/patients']);
+  const home = role === 'ADMIN' ? '/admin/users' : role === 'PATIENT' ? '/portal' : '/patients';
+  return router.createUrlTree([home]);
 };

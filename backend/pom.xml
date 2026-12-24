@@ -18,5 +18,7 @@
         <module>consultation-service</module>
         <module>results-service</module>
         <module>ai-service</module>
+        <module>glucose-monitoring-service</module>
+        <module>notification-service</module>
     </modules>
 </project>

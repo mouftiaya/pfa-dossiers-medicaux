@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
+import ma.clinic.results.interpretation.Interpretation;
 import ma.clinic.results.model.EntryMode;
 import ma.clinic.results.model.ReviewStatus;
 import ma.clinic.results.model.ValueFlag;
@@ -23,9 +24,23 @@ public final class ResultDtos {
 
     // ---------- requests ----------
 
+    /**
+     * One value typed or corrected by a person. unit (optional) is the unit written on the paper: a supported unit is
+     * converted to the catalogue unit, an unsupported one is refused. labRefMin / labRefMax / labRefText (optional)
+     * are the laboratory's own reference interval, in the same unit as the value; they are kept as printed.
+     */
     public record ValueInput(
             @NotNull Long parameterId,
-            @NotNull @PositiveOrZero Double value) {
+            @NotNull @PositiveOrZero Double value,
+            @Size(max = 20) String unit,
+            @PositiveOrZero Double labRefMin,
+            @PositiveOrZero Double labRefMax,
+            @Size(max = 80) String labRefText) {
+
+        /** Value in the catalogue unit, no laboratory interval (compatible with the first version of the API). */
+        public ValueInput(Long parameterId, Double value) {
+            this(parameterId, value, null, null, null, null);
+        }
     }
 
     /** Manual entry of a whole result (no file). */
@@ -53,14 +68,42 @@ public final class ResultDtos {
             String label,
             String unit,
             Double refMin,
-            Double refMax) {
+            Double refMax,
+            Double validMin,
+            Double validMax,
+            Double criticalLow,
+            Double criticalHigh,
+            /** Where the possible-range and critical limits come from. */
+            String limitsSource,
+            /** The catalogue unit first, then the other units that are accepted (and converted). */
+            List<String> supportedUnits) {
     }
 
+    /**
+     * flag: compatibility field (graphs, AI diagnosis): follows the clinical target when there is one, else the
+     * reference interval. interpretation: the full picture (reference, target, critical, verification, sources).
+     * enteredValue / enteredUnit: what was written on the paper before conversion; labRefText: the laboratory's
+     * printed interval; extracted: read from a document and not corrected since.
+     */
     public record ValueDto(
             Long id,
             ParameterDto parameter,
             Double value,
-            ValueFlag flag) {
+            ValueFlag flag,
+            Interpretation interpretation,
+            Double enteredValue,
+            String enteredUnit,
+            String labRefText,
+            boolean extracted) {
+    }
+
+    /** Patient data the interpretation was based on (age on the result date). */
+    public record PatientContextDto(
+            Integer age,
+            String sex,
+            String diabetesType,
+            Boolean pregnant,
+            boolean available) {
     }
 
     public record ResultDto(
@@ -77,7 +120,8 @@ public final class ResultDtos {
             LocalDateTime uploadedAt,
             String validatedBy,
             LocalDateTime validatedAt,
-            List<ValueDto> values) {
+            List<ValueDto> values,
+            PatientContextDto patientContext) {
     }
 
     /** Answer to an upload: the created result and what the extraction found. */
@@ -92,7 +136,8 @@ public final class ResultDtos {
             Long resultId,
             LocalDate date,
             Double value,
-            ValueFlag flag) {
+            ValueFlag flag,
+            Interpretation interpretation) {
     }
 
     public record EvolutionResponse(

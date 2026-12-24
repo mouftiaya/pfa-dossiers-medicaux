@@ -4,12 +4,14 @@ import { Observable, tap } from 'rxjs';
 
 import { API_URL } from '../config';
 
-export type Role = 'DOCTOR' | 'ASSISTANT' | 'ADMIN';
+export type Role = 'DOCTOR' | 'ASSISTANT' | 'ADMIN' | 'PATIENT';
 
 export interface Session {
   token: string;
   username: string;
   role: Role;
+  /** Only set for PATIENT accounts. */
+  patientId?: number | null;
 }
 
 const STORAGE_KEY = 'clinic_session';
@@ -22,6 +24,11 @@ export class AuthService {
     return this.http
       .post<Session>(`${API_URL}/api/auth/login`, { username, password })
       .pipe(tap((session) => localStorage.setItem(STORAGE_KEY, JSON.stringify(session))));
+  }
+
+  /** Public call: sets the password of a patient account from the activation link. */
+  activate(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${API_URL}/api/auth/activate`, { token, password });
   }
 
   logout(): void {

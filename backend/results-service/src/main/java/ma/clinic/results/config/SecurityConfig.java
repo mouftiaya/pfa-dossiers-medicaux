@@ -33,10 +33,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Lets Spring return proper 400/404 error bodies instead of a masked 403
                         .requestMatchers("/error").permitAll()
+                        // Lab results are for the medical staff only: a PATIENT has no access (denied by the rule below)
                         // Only the doctor validates a result or asks for a correction
                         .requestMatchers(HttpMethod.POST, "/api/results/*/validate", "/api/results/*/request-correction")
                         .hasRole("DOCTOR")
-                        // Doctors and assistants import, read, correct and delete (pending) results
+                        // Only the diabetologist sets or removes an individual therapeutic target
+                        .requestMatchers(HttpMethod.PUT, "/api/results/patients/*/targets/*").hasRole("DOCTOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/results/patients/*/targets/*").hasRole("DOCTOR")
+                        // Doctors and assistants import, read, correct and delete (pending) results; patients are denied
                         .requestMatchers("/api/results/**").hasAnyRole("DOCTOR", "ASSISTANT")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth

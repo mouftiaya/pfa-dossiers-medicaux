@@ -11,4 +11,6 @@ public interface AnalysisParameterRepository extends JpaRepository<AnalysisParam
     List<AnalysisParameter> findByActiveTrueOrderByLabel();
 
     Optional<AnalysisParameter> findByCodeAndActiveTrue(String code);
+
+    Optional<AnalysisParameter> findByCode(String code);
 }

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../config';
-import { Patient, PatientForm } from './patient.model';
+import { AllergyCatalogueEntry, Patient, PatientForm } from './patient.model';
 
 @Injectable({ providedIn: 'root' })
 export class PatientService {
@@ -22,8 +22,22 @@ export class PatientService {
     return this.http.get<Patient>(`${this.url}/${id}`);
   }
 
+  allergyCatalogue(): Observable<AllergyCatalogueEntry[]> {
+    return this.http.get<AllergyCatalogueEntry[]>(`${this.url}/allergy-catalogue`);
+  }
+
+  /** The record of the logged-in patient (PATIENT role only). */
+  me(): Observable<Patient> {
+    return this.http.get<Patient>(`${this.url}/me`);
+  }
+
   create(form: PatientForm): Observable<Patient> {
     return this.http.post<Patient>(this.url, form);
+  }
+
+  /** Assistants only: updates the information of a patient file. */
+  update(id: number, form: PatientForm): Observable<Patient> {
+    return this.http.put<Patient>(`${this.url}/${id}`, form);
   }
 
   delete(id: number): Observable<void> {

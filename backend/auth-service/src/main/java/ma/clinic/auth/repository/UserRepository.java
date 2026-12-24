@@ -8,4 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface UserRepository extends JpaRepository<AppUser, Long> {
 
     Optional<AppUser> findByUsername(String username);
+
+    Optional<AppUser> findByPatientId(Long patientId);
+
+    Optional<AppUser> findByActivationToken(String activationToken);
 }

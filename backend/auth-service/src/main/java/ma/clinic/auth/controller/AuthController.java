@@ -1,13 +1,18 @@
 package ma.clinic.auth.controller;
 
 import jakarta.validation.Valid;
+import java.time.LocalDateTime;
+
 import ma.clinic.auth.dto.LoginRequest;
 import ma.clinic.auth.dto.LoginResponse;
+import ma.clinic.auth.dto.PatientAccountDtos.ActivateRequest;
 import ma.clinic.auth.model.AppUser;
 import ma.clinic.auth.repository.UserRepository;
 import ma.clinic.auth.service.AuditService;
 import ma.clinic.auth.service.TokenService;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -47,6 +52,22 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         }
         audit.log(user.getUsername(), "LOGIN_SUCCESS", null);
-        return new LoginResponse(tokenService.generate(user), user.getUsername(), user.getRole().name());
+        return new LoginResponse(tokenService.generate(user), user.getUsername(), user.getRole().name(),
+                user.getPatientId());
+    }
+
+    /** Public: the patient chooses a password with the single-use link given by the assistant. */
+    @PostMapping("/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void activate(@Valid @RequestBody ActivateRequest request) {
+        AppUser user = users.findByActivationToken(request.token())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid activation link"));
+        if (user.getActivationExpiresAt() == null || user.getActivationExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE, "This activation link has expired");
+        }
+        user.activate(passwordEncoder.encode(request.password()));
+        users.save(user);
+        audit.log(user.getUsername(), "PATIENT_ACCOUNT_ACTIVATED", null);
     }
 }

@@ -27,16 +27,20 @@ import org.springframework.web.server.ResponseStatusException;
 public class AiController {
 
     private final AiService service;
+    private final ma.clinic.ai.client.AuditClient audit;
 
-    public AiController(AiService service) {
+    public AiController(AiService service, ma.clinic.ai.client.AuditClient audit) {
         this.service = service;
+        this.audit = audit;
     }
 
     /** Asks for the analysis of a validated lab result: abnormal values + diagnostic suggestion. */
     @PostMapping("/analyses")
     @ResponseStatus(HttpStatus.CREATED)
     public AnalysisResponse analyse(@Valid @RequestBody AnalysisRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return service.analyse(request, jwt.getTokenValue(), jwt.getSubject());
+        AnalysisResponse response = service.analyse(request, jwt.getTokenValue(), jwt.getSubject());
+        audit.record(jwt.getSubject(), "AI_ANALYSIS", "result:" + request.labResultId(), "SUCCESS", null);
+        return response;
     }
 
     /** Suggestions of a patient (patientId) or of one lab result (labResultId). */
@@ -56,6 +60,13 @@ public class AiController {
     @PutMapping("/suggestions/{id}/decision")
     public AiSuggestion decide(@PathVariable Long id, @Valid @RequestBody DecisionRequest request,
                                @AuthenticationPrincipal Jwt jwt) {
-        return service.decide(id, request, jwt.getTokenValue(), jwt.getSubject());
+        try {
+            AiSuggestion decided = service.decide(id, request, jwt.getTokenValue(), jwt.getSubject());
+            audit.record(jwt.getSubject(), "AI_DECISION", "suggestion:" + id, "SUCCESS", decided.getStatus().name());
+            return decided;
+        } catch (ResponseStatusException e) {
+            audit.record(jwt.getSubject(), "AI_DECISION", "suggestion:" + id, "FAILURE", e.getStatusCode().toString());
+            throw e;
+        }
     }
 }

@@ -40,11 +40,20 @@ export interface Page<T> {
   totalElements: number;
 }
 
+/** Roles the administrator may create or assign (patient accounts are created by the assistant). */
 export const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'DOCTOR', label: 'Médecin' },
   { value: 'ASSISTANT', label: 'Assistant(e)' },
   { value: 'ADMIN', label: 'Administrateur' },
 ];
+
+/** Every role label, including PATIENT (display only). */
+export const ROLE_LABELS: Record<Role, string> = {
+  DOCTOR: 'Médecin',
+  ASSISTANT: 'Assistant(e)',
+  ADMIN: 'Administrateur',
+  PATIENT: 'Patient',
+};
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {

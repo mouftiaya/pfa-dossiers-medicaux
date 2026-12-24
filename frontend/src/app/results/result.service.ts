@@ -7,8 +7,12 @@ import {
   AnalysisParameter,
   ComparisonRow,
   EvolutionResponse,
+  IndividualTarget,
+  IndividualTargetRequest,
   LabResult,
   ManualResultRequest,
+  ReferenceData,
+  TargetOverview,
   UploadResponse,
   ValueInput,
 } from './result.model';
@@ -76,5 +80,23 @@ export class ResultService {
     return this.http.get<ComparisonRow[]>(`${this.url}/compare`, {
       params: new HttpParams().set('ids', ids.join(',')),
     });
+  }
+
+  // ---------- reference data and individual targets ----------
+
+  referenceData(): Observable<ReferenceData> {
+    return this.http.get<ReferenceData>(`${this.url}/reference-data`);
+  }
+
+  targets(patientId: number): Observable<TargetOverview> {
+    return this.http.get<TargetOverview>(`${this.url}/patients/${patientId}/targets`);
+  }
+
+  setTarget(patientId: number, code: string, request: IndividualTargetRequest): Observable<IndividualTarget> {
+    return this.http.put<IndividualTarget>(`${this.url}/patients/${patientId}/targets/${code}`, request);
+  }
+
+  clearTarget(patientId: number, code: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/patients/${patientId}/targets/${code}`);
   }
 }

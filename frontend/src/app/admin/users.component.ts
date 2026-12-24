@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { AuthService, Role } from '../auth/auth.service';
-import { AdminService, AppUser, CreateUserForm, ROLE_OPTIONS } from './admin.service';
+import { AdminService, AppUser, CreateUserForm, ROLE_LABELS, ROLE_OPTIONS } from './admin.service';
 
 function emptyForm(): CreateUserForm {
   return { username: '', password: '', role: 'ASSISTANT' };
@@ -78,17 +78,21 @@ function emptyForm(): CreateUserForm {
                 }
               </td>
               <td>
-                <select
-                  class="inline"
-                  [name]="'role' + u.id"
-                  [ngModel]="u.role"
-                  (ngModelChange)="changeRole(u, $event)"
-                  [disabled]="isSelf(u)"
-                >
-                  @for (r of roles; track r.value) {
-                    <option [value]="r.value">{{ r.label }}</option>
-                  }
-                </select>
+                @if (u.role === 'PATIENT') {
+                  <span class="badge">{{ roleLabels[u.role] }}</span>
+                } @else {
+                  <select
+                    class="inline"
+                    [name]="'role' + u.id"
+                    [ngModel]="u.role"
+                    (ngModelChange)="changeRole(u, $event)"
+                    [disabled]="isSelf(u)"
+                  >
+                    @for (r of roles; track r.value) {
+                      <option [value]="r.value">{{ r.label }}</option>
+                    }
+                  </select>
+                }
               </td>
               <td>
                 <span class="badge" [class.ok]="u.active" [class.danger]="!u.active">
@@ -96,7 +100,9 @@ function emptyForm(): CreateUserForm {
                 </span>
               </td>
               <td class="actions">
-                <button class="secondary" (click)="resetPassword(u)">Nouveau mot de passe</button>
+                @if (u.role !== 'PATIENT') {
+                  <button class="secondary" (click)="resetPassword(u)">Nouveau mot de passe</button>
+                }
                 <button
                   [class]="u.active ? 'danger' : 'secondary'"
                   (click)="setActive(u, !u.active)"
@@ -121,6 +127,7 @@ export class UsersComponent implements OnInit {
   private auth = inject(AuthService);
 
   readonly roles = ROLE_OPTIONS;
+  readonly roleLabels = ROLE_LABELS;
 
   users = signal<AppUser[]>([]);
   showForm = signal(false);

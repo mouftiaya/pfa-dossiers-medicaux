@@ -2,6 +2,11 @@ package ma.clinic.ai.service;
 
 import java.util.List;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.clinic.ai.client.GlucoseClient;
+import ma.clinic.ai.glucose.GlucoseWindow;
+
 import ma.clinic.ai.client.ConsultationClient;
 import ma.clinic.ai.client.ResultsClient;
 import ma.clinic.ai.client.ResultsClient.ResultSnapshot;
@@ -26,13 +31,18 @@ public class AiService {
     private final ResultsClient resultsClient;
     private final ConsultationClient consultationClient;
     private final DiagnosisEngine engine;
+    private final GlucoseClient glucoseClient;
+    private final ObjectMapper json;
 
     public AiService(AiSuggestionRepository suggestions, ResultsClient resultsClient,
-                     ConsultationClient consultationClient, DiagnosisEngine engine) {
+                     ConsultationClient consultationClient, DiagnosisEngine engine,
+                     GlucoseClient glucoseClient, ObjectMapper json) {
         this.suggestions = suggestions;
         this.resultsClient = resultsClient;
         this.consultationClient = consultationClient;
         this.engine = engine;
+        this.glucoseClient = glucoseClient;
+        this.json = json;
     }
 
     /** Detects the abnormal values of a VALIDATED result and stores a suggestion waiting for the doctor. */
@@ -43,18 +53,28 @@ public class AiService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "The result must be validated by the doctor before the AI analysis");
         }
-        Analysis analysis = engine.analyse(result.values());
-        List<AbnormalValue> abnormal = result.values().stream()
-                .filter(v -> !"NORMAL".equals(v.flag()))
-                .map(v -> new AbnormalValue(v.parameter().code(), v.parameter().label(), v.value(),
-                        v.parameter().unit(), v.flag()))
-                .toList();
+        // Context for the suggestion: earlier validated results and the aggregated glucose follow-up. Both are
+        // optional: when a service does not answer, the analysis still runs and says what was missing.
+        List<ResultSnapshot> history = resultsClient.listForPatient(result.patientId(), token);
+        GlucoseWindow glucose = null;
+        try {
+            glucose = glucoseClient.window(result.patientId(), 42);
+        } catch (RuntimeException e) {
+            // glucose follow-up unavailable: reported as missing information in the suggestion
+        }
+        Analysis analysis = engine.analyse(result, history, glucose);
+        List<AbnormalValue> abnormal = analysis.structured().abnormalValues();
 
         Long consultationId = request.consultationId() != null ? request.consultationId() : result.consultationId();
         AiSuggestion saved = suggestions.save(new AiSuggestion(result.patientId(), result.id(), consultationId,
                 analysis.text(), analysis.confidence(), doctor));
+        try {
+            saved.setStructuredJson(json.writeValueAsString(analysis.structured()));
+        } catch (JsonProcessingException e) {
+            // the readable text is already stored: the structured copy is a bonus
+        }
         return new AnalysisResponse(saved.getId(), saved.getLabResultId(), abnormal,
-                saved.getSuggestedDiagnosis(), saved.getConfidence(), saved.getStatus());
+                saved.getSuggestedDiagnosis(), saved.getConfidence(), saved.getStatus(), analysis.structured());
     }
 
     @Transactional(readOnly = true)

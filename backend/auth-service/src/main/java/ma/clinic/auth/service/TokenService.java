@@ -25,12 +25,16 @@ public class TokenService {
 
     public String generate(AppUser user) {
         Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .subject(user.getUsername())
                 .issuedAt(now)
                 .expiresAt(now.plus(Duration.ofMinutes(expirationMinutes)))
-                .claim("role", user.getRole().name())
-                .build();
+                .claim("role", user.getRole().name());
+        // A patient token carries the patient file it is allowed to see; services never trust a patientId from the request
+        if (user.getPatientId() != null) {
+            builder.claim("patientId", user.getPatientId());
+        }
+        JwtClaimsSet claims = builder.build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }

@@ -1,5 +1,7 @@
 package ma.clinic.auth.model;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,6 +33,16 @@ public class AppUser {
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean active = true;
 
+    /** Only for PATIENT accounts: the patient file (patient-service) this account belongs to. */
+    @Column(unique = true)
+    private Long patientId;
+
+    /** Single-use activation link token; null once the patient has chosen a password. */
+    @Column(unique = true, length = 100)
+    private String activationToken;
+
+    private LocalDateTime activationExpiresAt;
+
     protected AppUser() {
     }
 
@@ -38,6 +50,42 @@ public class AppUser {
         this.username = username;
         this.password = password;
         this.role = role;
+    }
+
+    /** A patient account: disabled and with an unusable password until the patient activates it. */
+    public static AppUser forPatient(String username, String unusablePasswordHash, Long patientId,
+                                     String activationToken, LocalDateTime activationExpiresAt) {
+        AppUser user = new AppUser(username, unusablePasswordHash, Role.PATIENT);
+        user.active = false;
+        user.patientId = patientId;
+        user.activationToken = activationToken;
+        user.activationExpiresAt = activationExpiresAt;
+        return user;
+    }
+
+    public Long getPatientId() {
+        return patientId;
+    }
+
+    public String getActivationToken() {
+        return activationToken;
+    }
+
+    public LocalDateTime getActivationExpiresAt() {
+        return activationExpiresAt;
+    }
+
+    public void setActivation(String token, LocalDateTime expiresAt) {
+        this.activationToken = token;
+        this.activationExpiresAt = expiresAt;
+    }
+
+    /** The patient chose a password: the link is consumed and the account is enabled. */
+    public void activate(String passwordHash) {
+        this.password = passwordHash;
+        this.active = true;
+        this.activationToken = null;
+        this.activationExpiresAt = null;
     }
 
     public Long getId() {

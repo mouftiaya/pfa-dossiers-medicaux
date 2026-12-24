@@ -35,7 +35,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/error").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/activate", "/error").permitAll()
+                        // Internal endpoint for the other services: protected by the X-Internal-Key header (checked in the controller)
+                        .requestMatchers("/internal/**").permitAll()
+                        // The assistant creates and manages the patients' portal accounts
+                        .requestMatchers("/api/patient-accounts/**").hasRole("ASSISTANT")
                         // User management and the activity journal: administrator only
                         .requestMatchers("/api/users/**", "/api/audit-logs/**").hasRole("ADMIN")
                         .anyRequest().denyAll())

@@ -13,15 +13,20 @@ import {
   EvolutionPoint,
   FLAG_LABELS,
   LabResult,
+  RESULT_STATUS_LABELS,
   MODE_LABELS,
   STATUS_LABELS,
   errorText,
+  needsAttention,
+  valueRangeError,
 } from './result.model';
 import { ResultService } from './result.service';
 
 interface Row {
   parameterId: number | null;
   value: number | null;
+  /** Unit written on the paper; empty = the catalogue unit. */
+  unit: string;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -31,7 +36,7 @@ const today = () => new Date().toISOString().slice(0, 10);
   standalone: true,
   imports: [FormsModule, DatePipe, RouterLink],
   template: `
-    <a [routerLink]="['/patients', patientId]">← Dossier du patient</a>
+    <a class="back-link" [routerLink]="['/patients', patientId]">← Dossier du patient</a>
 
     <div class="toolbar">
       <h2>
@@ -113,8 +118,16 @@ const today = () => new Date().toISOString().slice(0, 10);
               }
             </select>
             <input [name]="'value' + i" type="number" step="any" min="0" placeholder="Valeur" [(ngModel)]="r.value" />
+            <select [name]="'unit' + i" [(ngModel)]="r.unit" aria-label="Unité écrite sur le document">
+              @for (u of unitsOf(r.parameterId); track u) {
+                <option [ngValue]="u">{{ u }}</option>
+              }
+            </select>
             <button type="button" class="danger" (click)="removeRow(i)" [disabled]="rows.length === 1">✕</button>
           </div>
+          @if (rangeError(r); as msg) {
+            <p class="error">{{ msg }}</p>
+          }
         }
         <p><button type="button" class="secondary" (click)="addRow()">+ Ajouter un paramètre</button></p>
 
@@ -164,7 +177,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                 <td>
                   {{ r.values.length }}
                   @if (abnormalCount(r) > 0) {
-                    <span class="badge danger">{{ abnormalCount(r) }} anormale(s)</span>
+                    <span class="badge warn">{{ abnormalCount(r) }} à examiner</span>
                   }
                 </td>
                 <td class="actions"><a [routerLink]="['/results', r.id]">Ouvrir</a></td>
@@ -199,7 +212,7 @@ const today = () => new Date().toISOString().slice(0, 10);
                 @for (c of columns(); track c.resultId) {
                   <td>
                     @if (cell(row, c.resultId); as pt) {
-                      <span [class]="'flag ' + pt.flag">{{ pt.value }}</span>
+                      <span [class]="'flag ' + pt.flag" [title]="pt.interpretation ? statusLabels2[pt.interpretation.status] : ''">{{ pt.value }}</span>
                     } @else {
                       <span class="muted">—</span>
                     }
@@ -231,6 +244,7 @@ export class ResultsComponent implements OnInit {
   readonly patientId = Number(this.route.snapshot.paramMap.get('id'));
   readonly maxDate = today();
   readonly flagLabels = FLAG_LABELS;
+  readonly statusLabels2 = RESULT_STATUS_LABELS;
   readonly statusLabels = STATUS_LABELS;
   readonly modeLabels = MODE_LABELS;
 
@@ -246,7 +260,7 @@ export class ResultsComponent implements OnInit {
   date = today();
   consultationId: number | null = null;
   file: File | null = null;
-  rows: Row[] = [{ parameterId: null, value: null }];
+  rows: Row[] = [{ parameterId: null, value: null, unit: '' }];
   busy = false;
   error = '';
 
@@ -279,7 +293,7 @@ export class ResultsComponent implements OnInit {
     this.date = today();
     this.consultationId = null;
     this.file = null;
-    this.rows = [{ parameterId: null, value: null }];
+    this.rows = [{ parameterId: null, value: null, unit: '' }];
   }
 
   onFile(event: Event): void {
@@ -307,16 +321,33 @@ export class ResultsComponent implements OnInit {
   }
 
   addRow(): void {
-    this.rows.push({ parameterId: null, value: null });
+    this.rows.push({ parameterId: null, value: null, unit: '' });
   }
 
   removeRow(index: number): void {
     this.rows.splice(index, 1);
   }
 
+  /** Message shown under a row whose value is impossible for its parameter. */
+  rangeError(row: Row): string {
+    const p = this.catalogue().find((c) => c.id === row.parameterId);
+    // The possible range is in the catalogue unit: the server checks the value when another unit is chosen
+    if (!p || (row.unit && row.unit !== p.unit)) {
+      return '';
+    }
+    return valueRangeError(this.catalogue(), row.parameterId, row.value);
+  }
+
+  unitsOf(parameterId: number | null): string[] {
+    const p = this.catalogue().find((c) => c.id === parameterId);
+    return p ? (p.supportedUnits?.length ? p.supportedUnits : [p.unit]) : [''];
+  }
+
   manualValid(): boolean {
     const ids = this.rows.map((r) => r.parameterId);
-    const complete = this.rows.every((r) => r.parameterId !== null && r.value !== null && r.value >= 0);
+    const complete = this.rows.every(
+      (r) => r.parameterId !== null && r.value !== null && r.value >= 0 && !this.rangeError(r),
+    );
     return complete && new Set(ids).size === ids.length && !!this.date;
   }
 
@@ -332,7 +363,11 @@ export class ResultsComponent implements OnInit {
         patientId: this.patientId,
         consultationId: this.consultationId,
         resultDate: this.date,
-        values: this.rows.map((r) => ({ parameterId: r.parameterId as number, value: r.value as number })),
+        values: this.rows.map((r) => ({
+          parameterId: r.parameterId as number,
+          value: r.value as number,
+          unit: r.unit || null,
+        })),
       })
       .subscribe({
         next: (result) => {
@@ -347,7 +382,7 @@ export class ResultsComponent implements OnInit {
   }
 
   abnormalCount(result: LabResult): number {
-    return result.values.filter((v) => v.flag !== 'NORMAL').length;
+    return result.values.filter((v) => needsAttention(v)).length;
   }
 
   toggle(id: number): void {

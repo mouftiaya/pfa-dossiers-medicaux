@@ -37,12 +37,32 @@ public final class AiDtos {
             String flag) {
     }
 
+    /**
+     * What the doctor receives. Everything is a suggestion: nothing here is a diagnosis or a prescription, and nothing is
+     * written into the medical record until the doctor decides.
+     */
+    public record StructuredSuggestion(
+            String summary,
+            List<String> findings,
+            List<AbnormalValue> abnormalValues,
+            /** What the abnormal values may be worth looking at (cautious wording, never a diagnosis). */
+            List<String> clinicalSignificance,
+            /** Comparison with the earlier validated results of the same patient. */
+            List<String> trends,
+            List<String> questionsForDoctor,
+            List<String> followUpTopics,
+            List<String> warnings,
+            List<String> limitations,
+            List<String> missingInformation) {
+    }
+
     public record AnalysisResponse(
             Long suggestionId,
             Long labResultId,
             List<AbnormalValue> abnormalValues,
             String suggestedDiagnosis,
             Double confidence,
-            SuggestionStatus status) {
+            SuggestionStatus status,
+            StructuredSuggestion structured) {
     }
 }
