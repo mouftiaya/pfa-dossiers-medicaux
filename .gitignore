@@ -1,0 +1,39 @@
+# Java / Maven
+target/
+.idea/
+*.iml
+
+# Embedded H2 database files
+data/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# JVM crash / replay dumps and logs
+hs_err_pid*.log
+replay_pid*.log
+*.log
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database files and backups
+*.mv.db
+*.trace.db
+*.sqlite
+*.sqlite3
+*.sql.bak
+
+# Credentials and private keys
+*.pem
+*.key
+id_rsa

@@ -1,0 +1,7 @@
+# Activated with SPRING_PROFILES_ACTIVE=h2: the embedded H2 database used before version 9 (files in ./data).
+# Your existing data is untouched; use this profile to keep working with it.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/authdb
+    username: sa
+    password:
