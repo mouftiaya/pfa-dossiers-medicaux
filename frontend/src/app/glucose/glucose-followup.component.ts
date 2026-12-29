@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { Target, TargetRequest, fmt, serverMessage, targetProblem } from './glucose.model';
 import { GlucoseService } from './glucose.service';
+import { IconComponent } from '../shared/icon.component';
 
 function toRequest(t: Target): TargetRequest {
   return {
@@ -27,7 +28,7 @@ function toRequest(t: Target): TargetRequest {
 @Component({
   selector: 'app-glucose-followup',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink],
   template: `
     @if (isDoctor || isAssistant) {
       <div class="card">
@@ -35,7 +36,7 @@ function toRequest(t: Target): TargetRequest {
           <h2>Suivi glycémique</h2>
           <span class="spacer"></span>
           @if (isDoctor && target() && !editing()) {
-            <button class="secondary" (click)="startEdit()">Modifier les objectifs</button>
+            <button class="secondary" (click)="startEdit()"><app-icon name="pencil" />Modifier les objectifs</button>
           }
         </div>
 
@@ -101,8 +102,8 @@ function toRequest(t: Target): TargetRequest {
                 <p class="error">{{ formError }}</p>
               }
               <div class="row-inline">
-                <button type="submit" [disabled]="busy || targetForm.invalid">Enregistrer</button>
-                <button type="button" class="secondary" (click)="cancelEdit()">Annuler</button>
+                <button type="submit" [disabled]="busy || targetForm.invalid"><app-icon name="save" />Enregistrer</button>
+                <button type="button" class="secondary" (click)="cancelEdit()"><app-icon name="x" />Annuler</button>
               </div>
             </form>
           } @else {

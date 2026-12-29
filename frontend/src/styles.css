@@ -3,10 +3,10 @@
    Light clinical theme. Every class used by the components is defined here.
    ========================================================================== */
 :root {
-  --primary: #5b4de8;
-  --primary-hover: #4a3dd0;
-  --primary-soft: #ecebff;
-  --primary-ink: #3327a8;
+  --primary: #008C91;
+  --primary-hover: #006B78;
+  --primary-soft: #E8F5F6;
+  --primary-ink: #006B78;
   --bg: #f3f2ff;
   --surface: #ffffff;
   --border: #e7e5fb;
@@ -84,7 +84,7 @@ input:hover, select:hover, textarea:hover { border-color: #9fb0bf; }
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(91, 77, 232, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 140, 145, 0.2);
 }
 input:disabled, select:disabled, textarea:disabled { background: #f1f4f7; color: #8896a3; }
 textarea { resize: vertical; }
@@ -105,7 +105,7 @@ button {
 }
 button:hover:not(:disabled) { background: var(--primary-hover); }
 button:active:not(:disabled) { transform: translateY(1px); }
-button:focus-visible { outline: 3px solid rgba(91, 77, 232, 0.4); outline-offset: 2px; }
+button:focus-visible { outline: 3px solid rgba(0, 140, 145, 0.4); outline-offset: 2px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
 button.secondary:hover:not(:disabled) { background: #f1f5f8; }
@@ -117,7 +117,7 @@ button.danger:hover:not(:disabled) { background: #fdd0cc; }
 .sidebar {
   position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
   display: flex; flex-direction: column;
-  background: linear-gradient(180deg, #5b4de8 0%, #4a3dd0 60%, #3d31b8 100%); color: #fff;
+  background: linear-gradient(180deg, #008C91 0%, #006B78 60%, #006B78 100%); color: #fff;
   border-right: 0; border-radius: 0 28px 28px 0;
   padding: 22px 14px; z-index: 30;
 }
@@ -230,7 +230,7 @@ tr.selected td { background: #eaf6f8; }
 
 
 .alert { padding: 12px 16px; border-radius: 10px; margin: 0 0 16px; border: 1px solid transparent; }
-.alert.info { background: var(--primary-soft); color: var(--primary-ink); border-color: #d6d2fb; }
+.alert.info { background: var(--primary-soft); color: var(--primary-ink); border-color: #BFE5E7; }
 .alert.warn { background: var(--warn-soft); color: #92400e; border-color: #f6dd8f; }
 
 /* ---------- Result flags ---------- */
@@ -271,7 +271,7 @@ select.inline, .param-select { width: auto; min-width: 160px; }
 .chart .grid { stroke: #edf1f4; }
 .chart .axis { stroke: #9aa8b5; }
 .chart .tick { fill: #62707e; font-size: 11px; }
-.chart .line { fill: none; stroke: #5b4de8; stroke-width: 2.2; }
+.chart .line { fill: none; stroke: #008C91; stroke-width: 2.2; }
 .chart .NORMAL, .chart .IN_TARGET { fill: #16a34a; }
 .chart .HIGH { fill: #dc2626; }
 .chart .LOW, .chart .OUT_OF_TARGET { fill: #d97706; }
@@ -410,8 +410,8 @@ button svg { width: 16px; height: 16px; }
 .page-hero {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   padding: 24px 28px; margin-bottom: 20px; border-radius: 24px; color: #fff;
-  background: linear-gradient(135deg, #5b4de8 0%, #7b6df7 100%);
-  box-shadow: 0 14px 32px rgba(91, 77, 232, 0.28);
+  background: linear-gradient(135deg, #008C91 0%, #55CFCB 100%);
+  box-shadow: 0 14px 32px rgba(0, 140, 145, 0.28);
 }
 .page-hero h2 { color: #fff; margin: 0; font-size: 28px; font-weight: 700; }
 .page-hero .muted { color: rgba(255, 255, 255, 0.82); }
@@ -428,7 +428,7 @@ button svg { width: 16px; height: 16px; }
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px 24px;
   background: transparent; color: var(--text); border: 0; border-radius: 0; text-align: left; cursor: pointer; font: inherit;
 }
-.panel-head:hover:not(:disabled) { background: #faf9ff; color: var(--text); }
+.panel-head:hover:not(:disabled) { background: #F4FAFB; color: var(--text); }
 .panel-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; }
 .panel-icon svg { width: 22px; height: 22px; }
 .panel-icon.violet { background: var(--primary-soft); color: var(--primary); }
@@ -445,9 +445,9 @@ button svg { width: 16px; height: 16px; }
   background: transparent; color: var(--primary-ink); border: 0; padding: 6px 15px; border-radius: 999px;
   font-weight: 600; font-size: 13px; box-shadow: none;
 }
-.seg-switch button:hover:not(:disabled) { background: rgba(91, 77, 232, 0.13); color: var(--primary-ink); }
+.seg-switch button:hover:not(:disabled) { background: rgba(0, 140, 145, 0.13); color: var(--primary-ink); }
 .seg-switch button.active, .seg-switch button.active:hover:not(:disabled) {
-  background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(91, 77, 232, 0.32);
+  background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(0, 140, 145, 0.32);
 }
 
 .search-bar {

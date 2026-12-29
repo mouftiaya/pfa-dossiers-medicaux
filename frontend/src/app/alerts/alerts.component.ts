@@ -16,17 +16,18 @@ import {
   STATUS_LABELS,
 } from './alert.model';
 import { AlertService } from './alert.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** Alerts page for the doctor and the assistant (the doctor never receives the detail text). */
 @Component({
   selector: 'app-alerts',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink],
   template: `
     <div class="toolbar">
       <h2>Alertes</h2>
-      <button type="button" class="secondary" (click)="readAll()">Tout marquer comme lu</button>
-      <button type="button" (click)="runAi()" [disabled]="aiBusy">
+      <button type="button" class="secondary" (click)="readAll()"><app-icon name="check-check" />Tout marquer comme lu</button>
+      <button type="button" (click)="runAi()" [disabled]="aiBusy"><app-icon name="sparkles" />
         {{ aiBusy ? 'Analyse en cours…' : "Lancer l'analyse IA" }}
       </button>
     </div>
@@ -135,14 +136,14 @@ import { AlertService } from './alert.service';
               }
               <td>{{ a.actionsCount }}</td>
               <td class="actions">
-                <a [routerLink]="['/alerts', a.id]">Ouvrir</a>
+                <a class="btn secondary sm" [routerLink]="['/alerts', a.id]"><app-icon name="eye" />Ouvrir</a>
                 @if (a.readAt !== undefined) {
-                  <button class="secondary" (click)="toggleRead(a)">
+                  <button class="secondary sm" (click)="toggleRead(a)"><app-icon name="check-check" />
                     {{ isUnread(a) ? 'Marquer comme lue' : 'Marquer non lue' }}
                   </button>
                 }
                 @if (isAssistant) {
-                  <button class="danger" (click)="remove(a)">Supprimer</button>
+                  <button class="danger sm" (click)="remove(a)"><app-icon name="trash" />Supprimer</button>
                 }
               </td>
             </tr>

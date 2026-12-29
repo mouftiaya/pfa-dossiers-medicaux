@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { AuthService, Role } from '../auth/auth.service';
 import { AdminService, AppUser, CreateUserForm, ROLE_LABELS, ROLE_OPTIONS } from './admin.service';
+import { IconComponent } from '../shared/icon.component';
 
 function emptyForm(): CreateUserForm {
   return { username: '', password: '', role: 'ASSISTANT' };
@@ -11,12 +12,12 @@ function emptyForm(): CreateUserForm {
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [FormsModule],
+  imports: [IconComponent, FormsModule],
   template: `
     <div class="toolbar">
       <h2>Utilisateurs</h2>
       <span class="spacer"></span>
-      <button (click)="toggleForm()">{{ showForm() ? 'Annuler' : 'Nouveau compte' }}</button>
+      <button (click)="toggleForm()"><app-icon name="plus" />{{ showForm() ? 'Annuler' : 'Nouveau compte' }}</button>
     </div>
 
     @if (error) {
@@ -53,7 +54,7 @@ function emptyForm(): CreateUserForm {
           </select>
         </div>
         <div class="full">
-          <button type="submit" [disabled]="userForm.invalid || busy">Créer le compte</button>
+          <button type="submit" [disabled]="userForm.invalid || busy"><app-icon name="plus" />Créer le compte</button>
         </div>
       </form>
     }
@@ -101,13 +102,13 @@ function emptyForm(): CreateUserForm {
               </td>
               <td class="actions">
                 @if (u.role !== 'PATIENT') {
-                  <button class="secondary" (click)="resetPassword(u)">Nouveau mot de passe</button>
+                  <button class="secondary sm" (click)="resetPassword(u)"><app-icon name="lock" />Nouveau mot de passe</button>
                 }
                 <button
                   [class]="u.active ? 'danger' : 'secondary'"
                   (click)="setActive(u, !u.active)"
                   [disabled]="isSelf(u)"
-                >
+                 class="sm"><app-icon name="shield" />
                   {{ u.active ? 'Désactiver' : 'Réactiver' }}
                 </button>
               </td>

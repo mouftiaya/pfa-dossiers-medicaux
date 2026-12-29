@@ -7,6 +7,7 @@ import { AuthService } from '../auth/auth.service';
 import { AllergySelectComponent } from './allergy-select.component';
 import { DIABETES_LABELS, DiabetesType, DuplicateConflict, Patient, PatientForm } from './patient.model';
 import { PatientService } from './patient.service';
+import { IconComponent } from '../shared/icon.component';
 
 function emptyForm(): PatientForm {
   return {
@@ -33,7 +34,7 @@ function emptyForm(): PatientForm {
 @Component({
   selector: 'app-patient-list',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink, AllergySelectComponent],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink, AllergySelectComponent],
   template: `
       <div class="toolbar">
         <h2>Patients</h2>
@@ -155,7 +156,7 @@ function emptyForm(): PatientForm {
             <p class="error full">{{ formError }}</p>
           }
           <div class="full">
-            <button type="submit" [disabled]="patientForm.invalid">Enregistrer</button>
+            <button type="submit" [disabled]="patientForm.invalid"><app-icon name="save" />Enregistrer</button>
           </div>
         </form>
       }
@@ -195,7 +196,7 @@ function emptyForm(): PatientForm {
                 </td>
                 <td class="actions">
                   @if (isAssistant) {
-                    <button class="danger" (click)="remove(patient)">Supprimer</button>
+                    <button class="danger sm" (click)="remove(patient)"><app-icon name="trash" />Supprimer</button>
                   }
                 </td>
               </tr>
@@ -208,9 +209,9 @@ function emptyForm(): PatientForm {
         </table>
         @if (filtered().length > pageSize) {
           <div class="row-inline pager">
-            <button class="secondary" type="button" [disabled]="page === 0" (click)="page = page - 1">← Précédent</button>
+            <button class="secondary" type="button" [disabled]="page === 0" (click)="page = page - 1"><app-icon name="chevron-left" />Précédent</button>
             <span class="muted">Page {{ page + 1 }} / {{ pageCount() }} · {{ filtered().length }} patients</span>
-            <button class="secondary" type="button" [disabled]="page + 1 >= pageCount()" (click)="page = page + 1">Suivant →</button>
+            <button class="secondary" type="button" [disabled]="page + 1 >= pageCount()" (click)="page = page + 1">Suivant<app-icon name="chevron-right" /></button>
           </div>
         }
       </div>

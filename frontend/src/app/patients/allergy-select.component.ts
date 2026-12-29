@@ -10,6 +10,7 @@ import {
   AllergyStatus,
 } from './patient.model';
 import { PatientService } from './patient.service';
+import { IconComponent } from '../shared/icon.component';
 
 /**
  * Searchable multi-select of allergies (optional). Nothing is selected by default. "Non renseigné" (information not
@@ -18,7 +19,7 @@ import { PatientService } from './patient.service';
 @Component({
   selector: 'app-allergy-select',
   standalone: true,
-  imports: [FormsModule],
+  imports: [IconComponent, FormsModule],
   styles: [
     `
       .picker { border: 1px solid #cbd5e1; border-radius: 8px; max-height: 190px; overflow: auto; margin-top: 4px; background: #fff; }
@@ -61,7 +62,7 @@ import { PatientService } from './patient.service';
       </div>
       <div class="tools">
         <input name="otherAllergy" placeholder="Autre allergie (texte libre)" [ngModel]="other()" (ngModelChange)="other.set($event)" />
-        <button type="button" class="secondary" (click)="addOther()" [disabled]="!other().trim()">Ajouter « Autre »</button>
+        <button type="button" class="secondary" (click)="addOther()" [disabled]="!other().trim()"><app-icon name="plus" />Ajouter « Autre »</button>
       </div>
     }
 
@@ -78,7 +79,7 @@ import { PatientService } from './patient.service';
         <label style="white-space: nowrap">
           <input type="checkbox" [name]="'confirmed' + $index" [ngModel]="a.confirmed" (ngModelChange)="patch($index, { confirmed: $event })" /> Confirmée
         </label>
-        <button type="button" class="secondary" (click)="remove($index)" aria-label="Retirer">✕</button>
+        <button type="button" class="secondary" (click)="remove($index)" aria-label="Retirer"><app-icon name="x" /></button>
       </div>
     }
   `,

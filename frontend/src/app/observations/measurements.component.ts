@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Consultation } from '../consultations/consultation.model';
 import { Comparison, MeasurementForm, Observation } from './observation.model';
 import { ObservationService } from './observation.service';
+import { IconComponent } from '../shared/icon.component';
 
 /**
  * Doctor: measurements of a patient. New measurements are attached to ONE consultation and never replace the ones of
@@ -13,7 +14,7 @@ import { ObservationService } from './observation.service';
 @Component({
   selector: 'app-measurements',
   standalone: true,
-  imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [IconComponent, FormsModule, DatePipe, DecimalPipe],
   styles: [
     `
       table { width: 100%; border-collapse: collapse; }
@@ -27,7 +28,7 @@ import { ObservationService } from './observation.service';
       <div class="toolbar">
         <h3 style="margin: 0">Mesures et évolution</h3>
         <span class="spacer"></span>
-        <button class="secondary" (click)="toggleForm()">{{ showForm() ? 'Fermer' : 'Saisir des mesures' }}</button>
+        <button class="secondary" (click)="toggleForm()"><app-icon name="x" />{{ showForm() ? 'Fermer' : 'Saisir des mesures' }}</button>
       </div>
 
       @if (showForm()) {
@@ -59,7 +60,7 @@ import { ObservationService } from './observation.service';
           @if (error) {
             <p class="error full">{{ error }}</p>
           }
-          <div class="full"><button type="submit" [disabled]="!consultationId">Enregistrer les mesures</button></div>
+          <div class="full"><button type="submit" [disabled]="!consultationId"><app-icon name="save" />Enregistrer les mesures</button></div>
         </form>
       }
 

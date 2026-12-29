@@ -4,6 +4,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { DOCUMENT_TITLES, DocumentType, MedicalDocument } from './clinical.model';
 import { ClinicalService } from './clinical.service';
+import { IconComponent } from '../shared/icon.component';
 
 interface DocCard {
   type: DocumentType;
@@ -23,7 +24,7 @@ interface DocCard {
 @Component({
   selector: 'app-consultation-documents',
   standalone: true,
-  imports: [DatePipe],
+  imports: [IconComponent, DatePipe],
   styles: [
     `
       .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
@@ -52,7 +53,7 @@ interface DocCard {
             Cette consultation est validée mais {{ missing().length }} document(s) officiel(s) n'ont pas été générés. Le contenu médical n'est pas modifié ;
             seuls les documents manquants seront créés (aucun doublon).
           </p>
-          <button type="button" [disabled]="busy()" (click)="recover()">Générer les documents manquants</button>
+          <button type="button" [disabled]="busy()" (click)="recover()"><app-icon name="refresh" />Générer les documents manquants</button>
         </div>
       }
       @if (!loading() && cards().length === 0 && !error() && missing().length === 0) {
@@ -71,9 +72,9 @@ interface DocCard {
               </div>
             }
             <div class="actions">
-              <button type="button" class="secondary" [disabled]="busy()" (click)="open(c, 'view')">Aperçu</button>
-              <button type="button" class="secondary" [disabled]="busy()" (click)="open(c, 'download')">Télécharger PDF</button>
-              <button type="button" [disabled]="busy()" (click)="open(c, 'print')">Imprimer</button>
+              <button type="button" class="secondary" [disabled]="busy()" (click)="open(c, 'view')"><app-icon name="eye" />Aperçu</button>
+              <button type="button" class="secondary" [disabled]="busy()" (click)="open(c, 'download')"><app-icon name="download" />Télécharger PDF</button>
+              <button type="button" [disabled]="busy()" (click)="open(c, 'print')"><app-icon name="printer" />Imprimer</button>
             </div>
           </div>
         }
@@ -85,8 +86,8 @@ interface DocCard {
         <div class="bar">
           <strong>{{ viewerTitle() }}</strong>
           <span class="spacer"></span>
-          <button type="button" (click)="printViewer()">Imprimer</button>
-          <button type="button" class="secondary" (click)="closeViewer()">Fermer</button>
+          <button type="button" (click)="printViewer()"><app-icon name="printer" />Imprimer</button>
+          <button type="button" class="secondary" (click)="closeViewer()"><app-icon name="x" />Fermer</button>
         </div>
         <iframe #frame [src]="url" title="Document PDF"></iframe>
       </div>

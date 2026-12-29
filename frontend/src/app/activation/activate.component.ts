@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../auth/auth.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** Public page opened from the activation link given by the assistant: /activate?token=... */
 @Component({
   selector: 'app-activate',
   standalone: true,
-  imports: [FormsModule],
+  imports: [IconComponent, FormsModule],
   template: `
     <div class="auth">
       <section class="auth-hero">
@@ -77,7 +78,7 @@ import { AuthService } from '../auth/auth.service';
             <p class="error">{{ error }}</p>
           }
 
-          <button type="submit" [disabled]="loading || activateForm.invalid">
+          <button type="submit" [disabled]="loading || activateForm.invalid"><app-icon name="check" />
             {{ loading ? 'Activation…' : 'Activer mon compte' }}
           </button>
         }

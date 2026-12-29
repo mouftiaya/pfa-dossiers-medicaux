@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { AdminService, AuditLog, Page } from './admin.service';
+import { IconComponent } from '../shared/icon.component';
 
 const ACTION_LABELS: Record<string, string> = {
   LOGIN_SUCCESS: 'Connexion',
@@ -17,12 +18,12 @@ const ACTION_LABELS: Record<string, string> = {
 @Component({
   selector: 'app-audit',
   standalone: true,
-  imports: [DatePipe],
+  imports: [IconComponent, DatePipe],
   template: `
     <div class="toolbar">
       <h2>Journal d'activité</h2>
       <span class="spacer"></span>
-      <button class="secondary" (click)="load(page().number)">Actualiser</button>
+      <button class="secondary" (click)="load(page().number)"><app-icon name="refresh" />Actualiser</button>
     </div>
 
     @if (error) {
@@ -59,11 +60,9 @@ const ACTION_LABELS: Record<string, string> = {
 
       @if (page().totalPages > 1) {
         <p class="pager">
-          <button class="secondary" (click)="load(page().number - 1)" [disabled]="page().number === 0">←</button>
+          <button class="secondary" (click)="load(page().number - 1)" [disabled]="page().number === 0" aria-label="Page précédente" title="Page précédente"><app-icon name="chevron-left" /></button>
           <span class="muted">Page {{ page().number + 1 }} sur {{ page().totalPages }}</span>
-          <button class="secondary" (click)="load(page().number + 1)" [disabled]="page().number + 1 >= page().totalPages">
-            →
-          </button>
+          <button class="secondary" (click)="load(page().number + 1)" [disabled]="page().number + 1 >= page().totalPages" aria-label="Page suivante" title="Page suivante"><app-icon name="chevron-right" /></button>
         </p>
       }
     </div>

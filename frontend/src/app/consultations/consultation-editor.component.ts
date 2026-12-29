@@ -8,6 +8,7 @@ import { ClinicalPayload, ClinicalRecord, LabPriority, LabTest, MedicationLine }
 import { ClinicalService } from './clinical.service';
 import { Consultation, ConsultationRequestBody } from './consultation.model';
 import { ConsultationService } from './consultation.service';
+import { IconComponent } from '../shared/icon.component';
 
 function emptyMedication(): MedicationLine {
   return { medicationName: '', dosage: '', pharmaceuticalForm: '', route: '', frequency: '', duration: '', quantity: '', instructions: '', notes: '' };
@@ -30,7 +31,7 @@ interface Step {
 @Component({
   selector: 'app-consultation-editor',
   standalone: true,
-  imports: [FormsModule, ConsultationDocumentsComponent],
+  imports: [IconComponent, FormsModule, ConsultationDocumentsComponent],
   styles: [
     `
       fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -52,7 +53,7 @@ interface Step {
       <div class="toolbar">
         <h3 style="margin: 0">{{ consultationId() ? 'Consultation' + (number() ? ' ' + number() : '') : 'Nouvelle consultation' }}</h3>
         <span class="spacer"></span>
-        <button type="button" class="secondary" (click)="requestClose()">Fermer</button>
+        <button type="button" class="secondary" (click)="requestClose()"><app-icon name="x" />Fermer</button>
       </div>
 
       @if (loadFailed()) {
@@ -63,7 +64,7 @@ interface Step {
         <div class="banner ok">
           Consultation <strong>validée</strong>. Son contenu est figé ; pour corriger une erreur, utilisez la correction contrôlée
           (le motif est conservé dans l'historique).
-          <button type="button" class="secondary" (click)="amend()" [disabled]="busy()">Corriger cette consultation</button>
+          <button type="button" class="secondary" (click)="amend()" [disabled]="busy()"><app-icon name="pencil" />Corriger cette consultation</button>
         </div>
       }
 
@@ -143,10 +144,10 @@ interface Step {
                 <div><label>Quantité</label><input [name]="'mc' + i" [attr.aria-label]="'Quantité ' + (i + 1)" [(ngModel)]="m.quantity" /></div>
                 <div class="full"><label>Instructions</label><input [name]="'mi' + i" [attr.aria-label]="'Instructions ' + (i + 1)" [(ngModel)]="m.instructions" /></div>
               </div>
-              <button type="button" class="secondary" (click)="removeMed(i)">Retirer ce médicament</button>
+              <button type="button" class="secondary" (click)="removeMed(i)"><app-icon name="trash" />Retirer ce médicament</button>
             </div>
           }
-          <button type="button" class="secondary" (click)="addMed()">+ Ajouter un médicament</button>
+          <button type="button" class="secondary" (click)="addMed()"><app-icon name="plus" />Ajouter un médicament</button>
           @if (meds().length > 0) {
             <div style="margin-top: 8px">
               <label for="gI">Instructions complémentaires de l'ordonnance</label>
@@ -195,8 +196,8 @@ interface Step {
         }
         @if (!validated()) {
           <div class="row-inline" style="margin-top: 12px">
-            <button type="submit" [disabled]="f.invalid || busy() || loadFailed()">Enregistrer la consultation et générer les documents</button>
-            <button type="button" class="secondary" [disabled]="busy() || f.invalid || loadFailed()" (click)="saveDraftOnly()">Enregistrer en brouillon</button>
+            <button type="submit" [disabled]="f.invalid || busy() || loadFailed()"><app-icon name="save" />Enregistrer la consultation et générer les documents</button>
+            <button type="button" class="secondary" [disabled]="busy() || f.invalid || loadFailed()" (click)="saveDraftOnly()"><app-icon name="save" />Enregistrer en brouillon</button>
           </div>
         }
       </form>

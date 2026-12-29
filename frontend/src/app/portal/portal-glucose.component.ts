@@ -23,6 +23,7 @@ import {
   serverMessage,
 } from '../glucose/glucose.model';
 import { GlucoseService } from '../glucose/glucose.service';
+import { IconComponent } from '../shared/icon.component';
 
 interface MeasurementForm {
   value: number | null;
@@ -39,7 +40,7 @@ function emptyForm(): MeasurementForm {
 @Component({
   selector: 'app-portal-glucose',
   standalone: true,
-  imports: [FormsModule, DatePipe, LineChartComponent, MyMeasurementsComponent],
+  imports: [IconComponent, FormsModule, DatePipe, LineChartComponent, MyMeasurementsComponent],
   template: `
     <div class="toolbar">
       <div>
@@ -54,8 +55,8 @@ function emptyForm(): MeasurementForm {
         </p>
       </div>
       <span class="spacer"></span>
-      <button class="secondary" (click)="toggleImport()">{{ showImport() ? 'Fermer' : 'Importer un fichier' }}</button>
-      <button (click)="toggleForm()">{{ showForm() ? 'Annuler' : 'Ajouter une mesure' }}</button>
+      <button class="secondary" (click)="toggleImport()"><app-icon name="upload" />{{ showImport() ? 'Fermer' : 'Importer un fichier' }}</button>
+      <button (click)="toggleForm()"><app-icon name="x" />{{ showForm() ? 'Annuler' : 'Ajouter une mesure' }}</button>
     </div>
 
     <app-my-measurements />
@@ -70,10 +71,10 @@ function emptyForm(): MeasurementForm {
         </p>
         <div class="row-inline">
           <input type="file" accept=".csv,.txt,text/csv" (change)="onFile($event)" />
-          <button type="button" [disabled]="!importFile || importBusy" (click)="runImport()">
+          <button type="button" [disabled]="!importFile || importBusy" (click)="runImport()"><app-icon name="upload" />
             {{ importBusy ? 'Import en cours…' : 'Importer' }}
           </button>
-          <button type="button" class="secondary" (click)="downloadTemplate()">Télécharger un modèle</button>
+          <button type="button" class="secondary" (click)="downloadTemplate()"><app-icon name="download" />Télécharger un modèle</button>
         </div>
         @if (importError) {
           <p class="error">{{ importError }}</p>
@@ -155,7 +156,7 @@ function emptyForm(): MeasurementForm {
           <p class="error full">{{ formError }}</p>
         }
         <div class="full">
-          <button type="submit" [disabled]="busy || measureForm.invalid">
+          <button type="submit" [disabled]="busy || measureForm.invalid"><app-icon name="save" />
             {{ editingId() === null ? 'Enregistrer la mesure' : 'Enregistrer les modifications' }}
           </button>
         </div>
@@ -254,8 +255,8 @@ function emptyForm(): MeasurementForm {
               </td>
               <td class="muted">{{ m.note || '' }}</td>
               <td class="actions">
-                <button class="secondary" (click)="edit(m)">Modifier</button>
-                <button class="danger" (click)="remove(m)">Supprimer</button>
+                <button class="secondary sm" (click)="edit(m)"><app-icon name="pencil" />Modifier</button>
+                <button class="danger sm" (click)="remove(m)"><app-icon name="trash" />Supprimer</button>
               </td>
             </tr>
           } @empty {

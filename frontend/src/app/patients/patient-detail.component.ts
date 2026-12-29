@@ -31,6 +31,7 @@ import {
   PatientForm,
 } from './patient.model';
 import { PatientService } from './patient.service';
+import { IconComponent } from '../shared/icon.component';
 
 type TabId = 'overview' | 'info' | 'medical' | 'glucose' | 'consultations' | 'documents';
 const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultations', 'documents'];
@@ -38,7 +39,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
 @Component({
   selector: 'app-patient-detail',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink, PatientAccountComponent, GlucoseFollowupComponent, PatientAlertsComponent, MeasurementsComponent, AllergySelectComponent, ConsultationEditorComponent, ConsultationDocumentsComponent],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink, PatientAccountComponent, GlucoseFollowupComponent, PatientAlertsComponent, MeasurementsComponent, AllergySelectComponent, ConsultationEditorComponent, ConsultationDocumentsComponent],
   styles: [
     `
       .tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid #e2e8f0; margin: 12px 0; scrollbar-width: thin; }
@@ -74,8 +75,8 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
             </div>
             @if (isAssistant) {
               <span class="spacer"></span>
-              <button class="secondary" (click)="startEdit(p)">Modifier</button>
-              <button class="danger" (click)="removePatient(p)">Supprimer le dossier</button>
+              <button class="secondary" (click)="startEdit(p)"><app-icon name="pencil" />Modifier</button>
+              <button class="danger" (click)="removePatient(p)"><app-icon name="trash" />Supprimer le dossier</button>
             }
           </div>
         </div>
@@ -252,8 +253,8 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
                 <p class="error full">{{ editError }}</p>
               }
               <div class="full row-inline">
-                <button type="submit" [disabled]="editForm.invalid">Enregistrer les modifications</button>
-                <button type="button" class="secondary" (click)="editing.set(false)">Annuler</button>
+                <button type="submit" [disabled]="editForm.invalid"><app-icon name="save" />Enregistrer les modifications</button>
+                <button type="button" class="secondary" (click)="editing.set(false)"><app-icon name="x" />Annuler</button>
               </div>
             </form>
           }
@@ -278,7 +279,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
               <h3 style="margin: 0">Consultations</h3>
               <span class="spacer"></span>
               @if (isDoctor) {
-                <button (click)="openNew()">Créer une nouvelle consultation</button>
+                <button (click)="openNew()"><app-icon name="plus" />Créer une nouvelle consultation</button>
               }
             </div>
           }
@@ -312,7 +313,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
                     <span>{{ overviewOf(c)!.testCount }} analyse{{ overviewOf(c)!.testCount > 1 ? 's' : '' }} demandée{{ overviewOf(c)!.testCount > 1 ? 's' : '' }}</span>
                   }
                   <span class="spacer"></span>
-                  <button class="secondary" [attr.aria-expanded]="openDocs() === c.id" (click)="toggleDocs(c.id)">
+                  <button class="secondary" [attr.aria-expanded]="openDocs() === c.id" (click)="toggleDocs(c.id)"><app-icon name="eye" />
                     {{ openDocs() === c.id ? 'Masquer les détails' : 'Afficher les détails' }}
                   </button>
                 </div>
@@ -321,7 +322,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
                   <div class="details">
                     <div class="row-inline" style="margin-bottom: 6px">
                       @if (isDoctor && statusOf(c) !== 'CANCELLED') {
-                        <button class="secondary" (click)="edit(c)">
+                        <button class="secondary" (click)="edit(c)"><app-icon name="pencil" />
                           {{ stateOf(c) === 'VALIDATED' ? 'Ouvrir la consultation (lecture seule, correction possible)' : 'Ouvrir / modifier' }}
                         </button>
                       }
@@ -329,7 +330,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
                         @for (next of nextStatuses(c); track next) {
                           <button class="secondary" [disabled]="statusBusy" (click)="changeStatus(c, next)">{{ actionLabels[next] }}</button>
                         }
-                        <button class="danger" (click)="remove(c)">Supprimer</button>
+                        <button class="danger" (click)="remove(c)"><app-icon name="trash" />Supprimer</button>
                       }
                     </div>
                     @if (c.symptoms) { <p><span class="muted">Symptômes :</span> {{ c.symptoms }}</p> }
@@ -367,7 +368,7 @@ const TAB_IDS: TabId[] = ['overview', 'info', 'medical', 'glucose', 'consultatio
                 <strong>{{ docTitles[d.type] }}</strong>
                 <span class="muted">{{ refById(d.consultationId) }} · version {{ d.version }} · {{ d.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
                 <span class="spacer"></span>
-                <button class="secondary" (click)="openConsultation(d.consultationId)">Ouvrir la consultation</button>
+                <button class="secondary" (click)="openConsultation(d.consultationId)"><app-icon name="pencil" />Ouvrir la consultation</button>
               </div>
             } @empty {
               @if (!docsError()) {

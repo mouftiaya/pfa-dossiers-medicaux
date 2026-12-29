@@ -18,12 +18,13 @@ import {
   STATUS_LABELS,
 } from './alert.model';
 import { AlertService } from './alert.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** One alert with its history of actions and the notifications sent to the patient. */
 @Component({
   selector: 'app-alert-detail',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink],
   template: `
     <a class="back-link" routerLink="/alerts">← Retour aux alertes</a>
 
@@ -51,7 +52,7 @@ import { AlertService } from './alert.service';
           </span>
           @if (isAssistant) {
             <span class="spacer"></span>
-            <button class="danger" (click)="removeAlert()">Supprimer l'alerte</button>
+            <button class="danger" (click)="removeAlert()"><app-icon name="trash" />Supprimer l'alerte</button>
           }
         </div>
         <p>
@@ -112,7 +113,7 @@ import { AlertService } from './alert.service';
               @if (mailError) {
                 <p class="error">{{ mailError }}</p>
               }
-              <button type="button" (click)="sendMail()" [disabled]="busy || !mailSubject.trim() || !mailBody.trim()">
+              <button type="button" (click)="sendMail()" [disabled]="busy || !mailSubject.trim() || !mailBody.trim()"><app-icon name="send" />
                 Envoyer l'e-mail au patient
               </button>
             } @else {
@@ -150,7 +151,7 @@ import { AlertService } from './alert.service';
           @if (formError) {
             <p class="error">{{ formError }}</p>
           }
-          <button type="submit" [disabled]="busy || a.status === 'RESOLVED'">Enregistrer l'action</button>
+          <button type="submit" [disabled]="busy || a.status === 'RESOLVED'"><app-icon name="save" />Enregistrer l'action</button>
         </form>
       }
     }

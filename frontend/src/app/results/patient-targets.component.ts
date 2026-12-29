@@ -15,6 +15,7 @@ import {
   intervalText,
 } from './result.model';
 import { ResultService } from './result.service';
+import { IconComponent } from '../shared/icon.component';
 
 interface TargetForm {
   targetMin: number | null;
@@ -33,7 +34,7 @@ interface TargetForm {
 @Component({
   selector: 'app-patient-targets',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink],
   template: `
     <a class="back-link" [routerLink]="['/patients', patientId]">← Dossier du patient</a>
     <div class="toolbar">
@@ -139,17 +140,17 @@ interface TargetForm {
                   <p class="error" style="grid-column: 1 / -1">{{ formError }}</p>
                 }
                 <div class="row-inline" style="grid-column: 1 / -1">
-                  <button type="submit" [disabled]="busy || f.invalid">Enregistrer l'objectif</button>
-                  <button type="button" class="secondary" (click)="editing.set('')">Annuler</button>
+                  <button type="submit" [disabled]="busy || f.invalid"><app-icon name="save" />Enregistrer l'objectif</button>
+                  <button type="button" class="secondary" (click)="editing.set('')"><app-icon name="x" />Annuler</button>
                 </div>
               </form>
             } @else {
               <p class="row-inline">
-                <button class="secondary" (click)="startEdit(row)">
+                <button class="secondary" (click)="startEdit(row)"><app-icon name="pencil" />
                   {{ row.individual ? "Modifier l'objectif" : "Définir un objectif individuel" }}
                 </button>
                 @if (row.individual) {
-                  <button class="danger" (click)="clear(row)" [disabled]="busy">Retirer l'objectif individuel</button>
+                  <button class="danger" (click)="clear(row)" [disabled]="busy"><app-icon name="trash" />Retirer l'objectif individuel</button>
                 }
               </p>
             }
@@ -162,7 +163,7 @@ interface TargetForm {
       <div class="toolbar">
         <h3 style="margin: 0">Sources des valeurs configurées</h3>
         <span class="spacer"></span>
-        <button class="secondary" (click)="toggleReference()">{{ showReference() ? 'Masquer' : 'Afficher' }}</button>
+        <button class="secondary" (click)="toggleReference()"><app-icon name="eye" />{{ showReference() ? 'Masquer' : 'Afficher' }}</button>
       </div>
       <p class="muted">
         Chaque intervalle porte sa source et sa version. « À valider » signifie qu'aucun médecin du cabinet ne l'a encore

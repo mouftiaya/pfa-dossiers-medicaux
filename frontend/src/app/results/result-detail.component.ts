@@ -22,6 +22,7 @@ import {
 import { InterpretationComponent, IntervalComponent } from './interpretation.component';
 import { ResultService } from './result.service';
 import { DIABETES_LABELS, DiabetesType } from '../patients/patient.model';
+import { IconComponent } from '../shared/icon.component';
 
 interface Row {
   parameterId: number | null;
@@ -37,7 +38,7 @@ interface Row {
 @Component({
   selector: 'app-result-detail',
   standalone: true,
-  imports: [FormsModule, DatePipe, DecimalPipe, RouterLink, InterpretationComponent, IntervalComponent],
+  imports: [IconComponent, FormsModule, DatePipe, DecimalPipe, RouterLink, InterpretationComponent, IntervalComponent],
   template: `
     @if (result(); as r) {
       <a class="back-link" [routerLink]="['/patients', r.patientId, 'results']">← Résultats du patient</a>
@@ -49,10 +50,10 @@ interface Row {
         </span>
         <span class="spacer"></span>
         @if (r.hasFile) {
-          <button class="secondary" (click)="openFile()">Voir le document</button>
+          <button class="secondary" (click)="openFile()"><app-icon name="eye" />Voir le document</button>
         }
         @if (r.status === 'PENDING_REVIEW') {
-          <button class="danger" (click)="remove()">Supprimer</button>
+          <button class="danger" (click)="remove()"><app-icon name="trash" />Supprimer</button>
         }
       </div>
 
@@ -111,7 +112,7 @@ interface Row {
           <h2>Valeurs</h2>
           <span class="spacer"></span>
           @if (r.status === 'PENDING_REVIEW' && !editing()) {
-            <button class="secondary" (click)="startEdit(r)">Corriger les valeurs</button>
+            <button class="secondary" (click)="startEdit(r)"><app-icon name="pencil" />Corriger les valeurs</button>
           }
         </div>
 
@@ -135,7 +136,7 @@ interface Row {
                   <option [ngValue]="u">{{ u }}</option>
                 }
               </select>
-              <button type="button" class="danger" (click)="removeRow(i)" [disabled]="rows.length === 1">✕</button>
+              <button type="button" class="danger" (click)="removeRow(i)" [disabled]="rows.length === 1" aria-label="Retirer cette ligne" title="Retirer cette ligne"><app-icon name="x" /></button>
             </div>
             @if (row.labRefText || row.labRefMin !== null || row.labRefMax !== null) {
               <p class="muted small-line">
@@ -146,9 +147,9 @@ interface Row {
               <p class="error">{{ msg }}</p>
             }
           }
-          <p><button type="button" class="secondary" (click)="addRow()">+ Ajouter un paramètre</button></p>
-          <button (click)="saveEdit()" [disabled]="busy || !rowsValid()">Enregistrer les corrections</button>
-          <button class="secondary" (click)="editing.set(false)">Annuler</button>
+          <p><button type="button" class="secondary" (click)="addRow()"><app-icon name="plus" />Ajouter un paramètre</button></p>
+          <button (click)="saveEdit()" [disabled]="busy || !rowsValid()"><app-icon name="save" />Enregistrer les corrections</button>
+          <button class="secondary" (click)="editing.set(false)"><app-icon name="x" />Annuler</button>
         } @else {
           @if (r.values.length > 0) {
             <table>
@@ -224,14 +225,14 @@ interface Row {
               sera envoyée après la validation. L'interprétation finale reste la vôtre.
             </p>
           }
-          <button (click)="validate()" [disabled]="busy || r.values.length === 0 || hasInvalid(r)">
+          <button (click)="validate()" [disabled]="busy || r.values.length === 0 || hasInvalid(r)" class="success"><app-icon name="check" />
             Valider ce résultat
           </button>
 
           <label for="note">Ou renvoyer pour correction</label>
           <textarea id="note" name="note" rows="2" [(ngModel)]="note" placeholder="Que faut-il corriger ?"></textarea>
           <p>
-            <button class="secondary" (click)="requestCorrection()" [disabled]="busy || !note.trim()">
+            <button class="secondary" (click)="requestCorrection()" [disabled]="busy || !note.trim()"><app-icon name="pencil" />
               Demander une correction
             </button>
           </p>
@@ -243,7 +244,7 @@ interface Row {
           <div class="toolbar">
             <h2>Aide à l'interprétation (IA)</h2>
             <span class="spacer"></span>
-            <button (click)="askAi()" [disabled]="aiBusy">
+            <button (click)="askAi()" [disabled]="aiBusy"><app-icon name="sparkles" />
               {{ aiButtonLabel() }}
             </button>
           </div>
@@ -331,16 +332,16 @@ interface Row {
                   <label for="modify">Diagnostic retenu</label>
                   <textarea id="modify" name="modify" rows="3" [(ngModel)]="modifyText"></textarea>
                   <p>
-                    <button (click)="decide(s, 'MODIFY')" [disabled]="aiBusy || !modifyText.trim()">
+                    <button (click)="decide(s, 'MODIFY')" [disabled]="aiBusy || !modifyText.trim()"><app-icon name="save" />
                       Enregistrer ma version
                     </button>
-                    <button class="secondary" (click)="modifyingId.set(null)">Annuler</button>
+                    <button class="secondary" (click)="modifyingId.set(null)"><app-icon name="x" />Annuler</button>
                   </p>
                 } @else {
                   <p>
-                    <button (click)="decide(s, 'APPROVE')" [disabled]="aiBusy">Valider</button>
-                    <button class="secondary" (click)="startModify(s)">Modifier</button>
-                    <button class="danger" (click)="decide(s, 'REJECT')" [disabled]="aiBusy">Rejeter</button>
+                    <button (click)="decide(s, 'APPROVE')" [disabled]="aiBusy" class="success"><app-icon name="check" />Valider</button>
+                    <button class="secondary" (click)="startModify(s)"><app-icon name="pencil" />Modifier</button>
+                    <button class="danger" (click)="decide(s, 'REJECT')" [disabled]="aiBusy"><app-icon name="x-circle" />Rejeter</button>
                   </p>
                 }
               } @else {

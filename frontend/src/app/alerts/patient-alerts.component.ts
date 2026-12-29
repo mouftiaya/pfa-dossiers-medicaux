@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { ALERT_TYPE_LABELS, Alert, SEVERITY_LABELS, STATUS_LABELS } from './alert.model';
 import { AlertService } from './alert.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** Compact list of the alerts of one patient, shown on the patient record. */
 @Component({
   selector: 'app-patient-alerts',
   standalone: true,
-  imports: [DatePipe, RouterLink],
+  imports: [IconComponent, DatePipe, RouterLink],
   template: `
     <div class="card">
       <div class="toolbar">
@@ -33,7 +34,7 @@ import { AlertService } from './alert.service';
             {{ statusLabels[a.status] }}
           </span>
           <span class="spacer"></span>
-          <a [routerLink]="['/alerts', a.id]">Ouvrir</a>
+          <a class="btn secondary sm" [routerLink]="['/alerts', a.id]"><app-icon name="eye" />Ouvrir</a>
         </div>
       } @empty {
         @if (!error) {

@@ -17,6 +17,7 @@ import {
   needsAttention,
 } from './result.model';
 import { ResultService } from './result.service';
+import { IconComponent } from '../shared/icon.component';
 
 interface Point {
   date: string;
@@ -46,7 +47,7 @@ const SPARK_H = 38;
 @Component({
   selector: 'app-results-dashboard',
   standalone: true,
-  imports: [DatePipe, RouterLink, InterpretationComponent, RangeGaugeComponent],
+  imports: [IconComponent, DatePipe, RouterLink, InterpretationComponent, RangeGaugeComponent],
   template: `
     @if (!embedded) {
       <a class="back-link" [routerLink]="['/patients', patientId]">← Dossier du patient</a>
@@ -172,7 +173,7 @@ const SPARK_H = 38;
               </td>
               <td>{{ r.values.length }}</td>
               <td>{{ abnormalIn(r) }}</td>
-              <td class="actions"><a [routerLink]="['/results', r.id]">Ouvrir</a></td>
+              <td class="actions"><a class="btn secondary sm" [routerLink]="['/results', r.id]"><app-icon name="eye" />Ouvrir</a></td>
             </tr>
           } @empty {
             <tr>

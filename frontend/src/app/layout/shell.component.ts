@@ -4,6 +4,7 @@ import { filter } from 'rxjs';
 
 import { AlertService } from '../alerts/alert.service';
 import { AuthService, Role } from '../auth/auth.service';
+import { IconComponent, IconName } from '../shared/icon.component';
 
 const ROLE_LABELS: Record<Role, string> = {
   DOCTOR: 'Médecin',
@@ -12,19 +13,10 @@ const ROLE_LABELS: Record<Role, string> = {
   PATIENT: 'Patient',
 };
 
-/** Feather-style icon paths (24x24, stroke). */
-const ICONS = {
-  users:
-    'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
-  bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0',
-  drop: 'M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z',
-  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8',
-};
-
 interface NavItem {
   path: string;
   label: string;
-  icon: string;
+  icon: IconName;
   exact?: boolean;
   badge?: boolean;
 }
@@ -33,16 +25,12 @@ interface NavItem {
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   template: `
     <div class="app">
       <aside class="sidebar" [class.open]="menuOpen()">
         <div class="brand">
-          <span class="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-            </svg>
-          </span>
+          <span class="brand-mark"><app-icon name="droplet" [size]="22" /></span>
           <div>
             <div class="brand-name">Cabinet de diabétologie</div>
             <div class="brand-sub">Dossiers médicaux</div>
@@ -58,9 +46,7 @@ interface NavItem {
               [routerLinkActiveOptions]="{ exact: !!item.exact }"
               (click)="menuOpen.set(false)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path [attr.d]="item.icon" />
-              </svg>
+              <app-icon [name]="item.icon" [size]="19" />
               <span>{{ item.label }}</span>
               @if (item.badge && openAlerts() > 0) {
                 <span class="nav-count">{{ openAlerts() }}</span>
@@ -76,23 +62,44 @@ interface NavItem {
             <span>{{ roleLabel }}</span>
           </div>
           <button class="icon-btn" type="button" (click)="logout()" title="Déconnexion" aria-label="Déconnexion">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9" />
-            </svg>
+            <app-icon name="log-out" [size]="18" />
           </button>
         </div>
       </aside>
       <div class="scrim" [class.open]="menuOpen()" (click)="menuOpen.set(false)"></div>
 
       <div class="main">
-        <div class="mobile-bar">
-          <button class="secondary" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M3 12h18 M3 6h18 M3 18h18" />
-            </svg>
+        <header class="topbar">
+          <button class="secondary menu-btn sm" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Ouvrir le menu" title="Menu">
+            <app-icon name="menu" [size]="19" />
           </button>
-          <strong>Cabinet de diabétologie</strong>
-        </div>
+          <div>
+            <div class="crumb">Cabinet de diabétologie</div>
+            <div class="page-title">{{ pageTitle() }}</div>
+          </div>
+          <span class="spacer"></span>
+          @if (role === 'DOCTOR' || role === 'ASSISTANT') {
+            <a class="btn top-icon" routerLink="/alerts" title="Alertes" aria-label="Alertes">
+              <app-icon name="bell" [size]="19" />
+              @if (openAlerts() > 0) {
+                <span class="dot-count">{{ openAlerts() }}</span>
+              }
+            </a>
+          }
+          <div class="account">
+            <button type="button" class="account-btn" (click)="accountOpen.set(!accountOpen())" [attr.aria-expanded]="accountOpen()" aria-haspopup="menu">
+              <span class="avatar sm">{{ initials }}</span>
+              <span class="who"><strong>{{ username }}</strong><span>{{ roleLabel }}</span></span>
+              <app-icon name="chevron-down" [size]="16" />
+            </button>
+            @if (accountOpen()) {
+              <div class="menu-pop" role="menu">
+                <div class="info"><strong>{{ username }}</strong><span>{{ roleLabel }}</span></div>
+                <button type="button" role="menuitem" (click)="logout()"><app-icon name="log-out" />Se déconnecter</button>
+              </div>
+            }
+          </div>
+        </header>
         <main class="container">
           <router-outlet />
         </main>
@@ -106,6 +113,8 @@ export class ShellComponent implements OnInit {
   private alerts = inject(AlertService);
 
   menuOpen = signal(false);
+  accountOpen = signal(false);
+  pageTitle = signal('');
   openAlerts = signal(0);
 
   get role(): Role | undefined {
@@ -116,17 +125,17 @@ export class ShellComponent implements OnInit {
     switch (this.role) {
       case 'ADMIN':
         return [
-          { path: '/admin/users', label: 'Utilisateurs', icon: ICONS.users },
-          { path: '/admin/audit', label: "Journal d'activité", icon: ICONS.file },
+          { path: '/admin/users', label: 'Utilisateurs', icon: 'users' },
+          { path: '/admin/audit', label: "Journal d'activité", icon: 'file-text' },
         ];
       case 'PATIENT':
         return [
-          { path: '/portal', label: 'Ma glycémie', icon: ICONS.drop, exact: true },
+          { path: '/portal', label: 'Ma glycémie', icon: 'droplet', exact: true },
         ];
       default:
         return [
-          { path: '/patients', label: 'Patients', icon: ICONS.users },
-          { path: '/alerts', label: 'Alertes', icon: ICONS.bell, badge: true },
+          { path: '/patients', label: 'Patients', icon: 'users' },
+          { path: '/alerts', label: 'Alertes', icon: 'bell', badge: true },
         ];
     }
   }
@@ -145,7 +154,32 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     this.refreshAlertCount();
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.refreshAlertCount());
+    this.pageTitle.set(this.titleFor(this.router.url));
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => {
+      this.refreshAlertCount();
+      this.accountOpen.set(false);
+      this.pageTitle.set(this.titleFor(this.router.url));
+    });
+  }
+
+  /** Title shown in the header, from the current URL (display only). */
+  private titleFor(url: string): string {
+    const path = url.split('?')[0];
+    const rules: [RegExp, string][] = [
+      [/^\/patients\/\d+\/dashboard/, 'Tableau de bord du patient'],
+      [/^\/patients\/\d+\/results/, "Résultats d'analyses"],
+      [/^\/patients\/\d+\/evolution/, 'Évolution des résultats'],
+      [/^\/patients\/\d+\/targets/, 'Objectifs thérapeutiques'],
+      [/^\/patients\/\d+/, 'Dossier patient'],
+      [/^\/patients/, 'Patients'],
+      [/^\/results\/\d+/, "Détail d'un résultat"],
+      [/^\/alerts\/\d+/, "Détail d'une alerte"],
+      [/^\/alerts/, 'Alertes'],
+      [/^\/admin\/users/, 'Utilisateurs'],
+      [/^\/admin\/audit/, "Journal d'activité"],
+      [/^\/portal/, 'Ma glycémie'],
+    ];
+    return rules.find(([rx]) => rx.test(path))?.[1] ?? 'Cabinet de diabétologie';
   }
 
   /** Number of unread alerts (open alerts with an older backend), shown next to "Alertes" for the medical staff. */

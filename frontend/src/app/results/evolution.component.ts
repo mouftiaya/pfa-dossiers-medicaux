@@ -15,12 +15,13 @@ import {
   intervalText,
 } from './result.model';
 import { ResultService } from './result.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** Evolution over time of one parameter (HbA1c by default), from the VALIDATED results of the patient. */
 @Component({
   selector: 'app-evolution',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink, LineChartComponent, InterpretationComponent],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink, LineChartComponent, InterpretationComponent],
   template: `
     <a class="back-link" [routerLink]="['/patients', patientId, 'results']">← Résultats du patient</a>
 
@@ -93,7 +94,7 @@ import { ResultService } from './result.service';
                   </td>
                   <td><app-interpretation [value]="pt.interpretation" [flag]="pt.flag" [showMessages]="false" /></td>
                   <td>{{ i === 0 ? '—' : delta(e, i) }}</td>
-                  <td class="actions"><a [routerLink]="['/results', pt.resultId]">Ouvrir</a></td>
+                  <td class="actions"><a class="btn secondary sm" [routerLink]="['/results', pt.resultId]"><app-icon name="eye" />Ouvrir</a></td>
                 </tr>
               }
             </tbody>

@@ -21,6 +21,7 @@ import {
   valueRangeError,
 } from './result.model';
 import { ResultService } from './result.service';
+import { IconComponent } from '../shared/icon.component';
 
 interface Row {
   parameterId: number | null;
@@ -34,7 +35,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 @Component({
   selector: 'app-results',
   standalone: true,
-  imports: [FormsModule, DatePipe, RouterLink],
+  imports: [IconComponent, FormsModule, DatePipe, RouterLink],
   template: `
     <a class="back-link" [routerLink]="['/patients', patientId]">← Dossier du patient</a>
 
@@ -47,8 +48,8 @@ const today = () => new Date().toISOString().slice(0, 10);
       </h2>
       <span class="spacer"></span>
       <a [routerLink]="['/patients', patientId, 'evolution']">Évolution glycémie / HbA1c</a>
-      <button (click)="open('upload')">{{ mode() === 'upload' ? 'Annuler' : 'Importer un fichier' }}</button>
-      <button class="secondary" (click)="open('manual')">
+      <button (click)="open('upload')"><app-icon name="upload" />{{ mode() === 'upload' ? 'Annuler' : 'Importer un fichier' }}</button>
+      <button class="secondary" (click)="open('manual')"><app-icon name="x" />
         {{ mode() === 'manual' ? 'Annuler' : 'Saisie manuelle' }}
       </button>
     </div>
@@ -83,7 +84,7 @@ const today = () => new Date().toISOString().slice(0, 10);
           <input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onFile($event)" />
         </div>
         <div class="full">
-          <button type="submit" [disabled]="busy || !file || !date">
+          <button type="submit" [disabled]="busy || !file || !date"><app-icon name="upload" />
             {{ busy ? 'Import en cours…' : 'Importer et extraire' }}
           </button>
         </div>
@@ -123,15 +124,15 @@ const today = () => new Date().toISOString().slice(0, 10);
                 <option [ngValue]="u">{{ u }}</option>
               }
             </select>
-            <button type="button" class="danger" (click)="removeRow(i)" [disabled]="rows.length === 1">✕</button>
+            <button type="button" class="danger" (click)="removeRow(i)" [disabled]="rows.length === 1" aria-label="Retirer cette ligne" title="Retirer cette ligne"><app-icon name="x" /></button>
           </div>
           @if (rangeError(r); as msg) {
             <p class="error">{{ msg }}</p>
           }
         }
-        <p><button type="button" class="secondary" (click)="addRow()">+ Ajouter un paramètre</button></p>
+        <p><button type="button" class="secondary" (click)="addRow()"><app-icon name="plus" />Ajouter un paramètre</button></p>
 
-        <button type="submit" [disabled]="busy || !manualValid()">
+        <button type="submit" [disabled]="busy || !manualValid()"><app-icon name="save" />
           {{ busy ? 'Enregistrement…' : 'Enregistrer' }}
         </button>
       </form>
@@ -180,13 +181,13 @@ const today = () => new Date().toISOString().slice(0, 10);
                     <span class="badge warn">{{ abnormalCount(r) }} à examiner</span>
                   }
                 </td>
-                <td class="actions"><a [routerLink]="['/results', r.id]">Ouvrir</a></td>
+                <td class="actions"><a class="btn secondary sm" [routerLink]="['/results', r.id]"><app-icon name="eye" />Ouvrir</a></td>
               </tr>
             }
           </tbody>
         </table>
         <p class="muted">Cochez au moins deux résultats validés pour les comparer.</p>
-        <button class="secondary" [disabled]="selected().length < 2" (click)="compare()">Comparer la sélection</button>
+        <button class="secondary" [disabled]="selected().length < 2" (click)="compare()"><app-icon name="compare" />Comparer la sélection</button>
       } @else {
         <p class="muted">Aucun résultat d'analyse pour ce patient.</p>
       }

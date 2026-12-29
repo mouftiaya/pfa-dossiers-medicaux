@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 
 import { Patient } from './patient.model';
 import { PatientAccount, PatientAccountService } from './patient-account.service';
+import { IconComponent } from '../shared/icon.component';
 
 /** Default login: firstname.lastname, lower case, without accents or spaces. */
 export function defaultUsername(firstName: string, lastName: string): string {
@@ -20,7 +21,7 @@ export function defaultUsername(firstName: string, lastName: string): string {
 @Component({
   selector: 'app-patient-account',
   standalone: true,
-  imports: [FormsModule, DatePipe],
+  imports: [IconComponent, FormsModule, DatePipe],
   template: `
     <div class="card">
       <h2>Compte patient</h2>
@@ -53,14 +54,14 @@ export function defaultUsername(firstName: string, lastName: string): string {
             </p>
             <div class="copy-box">{{ acc.activationUrl }}</div>
             <div class="row-inline">
-              <button class="secondary" type="button" (click)="copy(acc.activationUrl)">Copier</button>
+              <button class="secondary" type="button" (click)="copy(acc.activationUrl)"><app-icon name="copy" />Copier</button>
               @if (copied()) {
                 <span class="muted">Lien copié.</span>
               }
             </div>
           }
           <p>
-            <button class="secondary" type="button" [disabled]="busy" (click)="regenerate()">
+            <button class="secondary" type="button" [disabled]="busy" (click)="regenerate()"><app-icon name="refresh" />
               Générer un nouveau lien
             </button>
           </p>
@@ -71,7 +72,7 @@ export function defaultUsername(firstName: string, lastName: string): string {
           <label for="accountUsername">Identifiant</label>
           <input id="accountUsername" name="accountUsername" [(ngModel)]="username" required minlength="3" maxlength="50" />
           <p>
-            <button type="submit" [disabled]="busy || accountForm.invalid">Créer le compte</button>
+            <button type="submit" [disabled]="busy || accountForm.invalid"><app-icon name="plus" />Créer le compte</button>
           </p>
         </form>
         }
